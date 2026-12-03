@@ -1,5 +1,6 @@
 import pkg from 'discord.js';
 const { SlashCommandBuilder, Client, Interaction } = pkg;
+import { getQueue, getVoiceChannel, isInSameVoiceChannel } from '../../Scripts/music-utils.js';
 
 const jumpCommand = {
     data: new SlashCommandBuilder()
@@ -20,17 +21,19 @@ const jumpCommand = {
      */
     async execute(client, interaction) {
         // Check if the user is in a voice channel
-        if (!interaction.member.voice.channel) return interaction.reply("You need to be in a voice channel to play something!");
+        if (!getVoiceChannel(interaction)) return interaction.reply("You need to be in a voice channel to jump between songs!");
 
-        const queue = client.player.nodes.get(interaction.guild);
+        const queue = getQueue(client, interaction);
 
-        if (!queue) return interaction.reply("There are no songs in the queue!");
+        if (!queue?.isPlaying()) return interaction.reply("There are no songs in the queue!");
+        if (!isInSameVoiceChannel(interaction, queue)) return interaction.reply("You need to be in the same voice channel as the bot!");
 
         const track = interaction.options.getNumber("track");
-        if (track > queue.tracks.length) return interaction.reply("Invalid track number!");
+        const tracks = queue.tracks.toArray();
+        if (!Number.isInteger(track) || track < 1 || track > tracks.length) return interaction.reply("Invalid track number!");
 
-        queue.node.skipTo(track - 1);
-        interaction.reply(`Skipped to track ${track}`);
+        if (!queue.node.jump(tracks[track - 1])) return interaction.reply("Could not jump to that track!");
+        interaction.reply(`Jumped to track ${track}: **${tracks[track - 1].title}**`);
     }
 };
 

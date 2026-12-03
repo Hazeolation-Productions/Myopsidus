@@ -1,5 +1,6 @@
 import pkg from 'discord.js';
 const { SlashCommandBuilder, EmbedBuilder, Client, Interaction } = pkg;
+import { getQueue } from '../../Scripts/music-utils.js';
 
 const infoCommand = {
     data: new SlashCommandBuilder()
@@ -12,9 +13,9 @@ const infoCommand = {
      * @param {Interaction} interaction The interaction object representing the command interaction.
      */
     async execute(client, interaction) {
-        const queue = client.player.nodes.get(interaction.guild);
+        const queue = getQueue(client, interaction);
 
-        if (!queue) return interaction.reply("There are no songs in the queue!");
+        if (!queue?.isPlaying() || !queue.currentTrack) return interaction.reply("There are no songs playing in the queue!");
 
         let bar = queue.node.createProgressBar({
             queue: false,

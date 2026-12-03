@@ -1,5 +1,6 @@
 import pkg from 'discord.js';
 const { SlashCommandBuilder, EmbedBuilder, Client, Interaction } = pkg;
+import { getQueue, getVoiceChannel, isInSameVoiceChannel } from '../../Scripts/music-utils.js';
 
 const skipCommand = {
     data: new SlashCommandBuilder()
@@ -13,13 +14,15 @@ const skipCommand = {
      */
     async execute(client, interaction) {
         // Check if the user is in a voice channel
-        if (!interaction.member.voice.channel) return interaction.reply("You need to be in a voice channel to play something!");
+        if (!getVoiceChannel(interaction)) return interaction.reply("You need to be in a voice channel to skip songs!");
 
-        const queue = client.player.nodes.get(interaction.guild);
+        const queue = getQueue(client, interaction);
 
-        if (!queue) return interaction.reply("There are no songs in the queue!");
+        if (!queue?.isPlaying()) return interaction.reply("There are no songs playing in the queue!");
+        if (!isInSameVoiceChannel(interaction, queue)) return interaction.reply("You need to be in the same voice channel as the bot!");
 
         const currentSong = queue.currentTrack;
+        if (!currentSong) return interaction.reply("There are no songs playing in the queue!");
 
         let embed = new EmbedBuilder()
             .setDescription(`${currentSong.title} has been skipped!`)

@@ -27,9 +27,14 @@ const interactionCreateEvent = {
             await command.execute(client, interaction);
         } catch (error) {
             console.error(error);
-            interaction.reply(error.message ? "An error occurred:\n" + error.message : "An unknown error has occurred (probably because of Haze).")
-            let user = client.users.cache.get(config.users.haze);
-            user.send(error.message ? "An error has occurred:\n" + error.message : "An empty error has been thrown, you possibly forgot to remove a debug statement in prod");
+            const message = error.message ? "An error occurred:\n" + error.message : "An unknown error has occurred.";
+            if (interaction.replied || interaction.deferred) {
+                await interaction.followUp({ content: message, ephemeral: true }).catch(() => {});
+            } else {
+                await interaction.reply({ content: message, ephemeral: true }).catch(() => {});
+            }
+            const user = client.users.cache.get(config.users.haze);
+            await user?.send(error.message ? "An error has occurred:\n" + error.message : "An empty error has been thrown.");
         }
     }
 
