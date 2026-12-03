@@ -1,5 +1,6 @@
 import pkg from 'discord.js';
 const { SlashCommandBuilder, Client, Interaction } = pkg;
+import { getQueue, getVoiceChannel, isInSameVoiceChannel } from '../../Scripts/music-utils.js';
 
 const pauseCommand = {
     data: new SlashCommandBuilder()
@@ -13,12 +14,14 @@ const pauseCommand = {
      */
     async execute(client, interaction) {
         // Check if the user is in a voice channel
-        if (!interaction.member.voice.channel) return interaction.reply("You need to be in a voice channel to play something!");
+        if (!getVoiceChannel(interaction)) return interaction.reply("You need to be in a voice channel to pause playback!");
 
-        const queue = client.player.nodes.get(interaction.guild);
+        const queue = getQueue(client, interaction);
 
-        if (!queue) return interaction.reply("There are no songs in the queue!");
+        if (!queue?.isPlaying()) return interaction.reply("There are no songs playing in the queue!");
+        if (!isInSameVoiceChannel(interaction, queue)) return interaction.reply("You need to be in the same voice channel as the bot!");
 
+        if (queue.node.isPaused()) return interaction.reply("Playback is already paused!");
         queue.node.setPaused(true);
         interaction.reply("Playback has been paused! Use `/resume` to resume playback.");
     }

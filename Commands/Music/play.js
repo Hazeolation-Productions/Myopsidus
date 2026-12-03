@@ -1,6 +1,7 @@
 import { QueryType } from 'discord-player';
 import pkg from 'discord.js';
 const { SlashCommandBuilder, EmbedBuilder, Client, Interaction } = pkg;
+import { getVoiceChannel } from '../../Scripts/music-utils.js';
 
 const playCommand = {
     data: new SlashCommandBuilder()
@@ -48,13 +49,18 @@ const playCommand = {
      */
     async execute(client, interaction) {
         // Check if the user is in a voice channel
-        if (!interaction.member.voice.channel) return interaction.reply("You need to be in a voice channel to play something!");
+        const voiceChannel = getVoiceChannel(interaction);
+        if (!voiceChannel) return interaction.reply("You need to be in a voice channel to play something!");
 
         await interaction.deferReply();
 
         // Create queue
         const queue = await client.player.nodes.create(interaction.guild, { leaveOnEmptyCooldown: 300000, leaveOnEndCooldown: 300000 });
-        if (!queue.connection) await queue.connect(interaction.member.voice.channel);
+        if (!queue.connection) {
+            await queue.connect(voiceChannel);
+        } else if (queue.connection.channel.id !== voiceChannel.id) {
+            return interaction.editReply("You need to be in the same voice channel as the bot!");
+        }
 
         let embed = new EmbedBuilder()
             .setColor('Random');
@@ -62,13 +68,24 @@ const playCommand = {
         let subcommand = interaction.options.getSubcommand();
 
         if (subcommand == "song") {
-            let url = interaction.options.getString("link");
+            let url = interaction.options.getString("link").trim();
             let searchEngine;
 
             // Define search engine based on provided URL
             if (url.includes("open.spotify.com")) searchEngine = QueryType.SPOTIFY_SONG;
             else if (url.includes("music.apple.com")) searchEngine = QueryType.APPLE_MUSIC_SONG;
-            else searchEngine = QueryType.YOUTUBE_VIDEO;
+            else {
+                let hostname;
+                try {
+                    hostname = new URL(url).hostname.toLowerCase();
+                } catch {
+                    hostname = "";
+                }
+
+                searchEngine = hostname === "youtu.be" || /(^|\.)youtube(?:-nocookie)?\.com$/.test(hostname)
+                    ? QueryType.YOUTUBE_VIDEO
+                    : QueryType.AUTO;
+            }
 
             const result = await client.player.search(url, {
                 requestedBy: interaction.user,
@@ -93,6 +110,7 @@ const playCommand = {
             if (url.includes("youtu")) searchEngine = QueryType.YOUTUBE_PLAYLIST;
             else if (url.includes("open.spotify.com")) searchEngine = QueryType.SPOTIFY_PLAYLIST;
             else if (url.includes("music.apple.com")) searchEngine = QueryType.APPLE_MUSIC_PLAYLIST;
+            else searchEngine = QueryType.AUTO;
 
             const result = await client.player.search(url, {
                 requestedBy: interaction.user,

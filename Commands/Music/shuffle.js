@@ -1,5 +1,6 @@
 import pkg from 'discord.js';
 const { SlashCommandBuilder, Client, Interaction } = pkg;
+import { getQueue, getVoiceChannel, isInSameVoiceChannel } from '../../Scripts/music-utils.js';
 
 const shuffleCommand = {
     data: new SlashCommandBuilder()
@@ -13,14 +14,21 @@ const shuffleCommand = {
      */
     async execute(client, interaction) {
         // Check if the user is in a voice channel
-        if (!interaction.member.voice.channel) return interaction.reply("You need to be in a voice channel to play something!");
+        if (!getVoiceChannel(interaction)) return interaction.reply("You need to be in a voice channel to shuffle the queue!");
 
-        const queue = client.player.nodes.get(interaction.guild);
+        const queue = getQueue(client, interaction);
 
-        if (!queue) return interaction.reply("There are no songs in the queue!");
+        if (!queue?.isPlaying()) return interaction.reply("There are no songs in the queue!");
+        if (!isInSameVoiceChannel(interaction, queue)) return interaction.reply("You need to be in the same voice channel as the bot!");
+        const tracks = queue.tracks.toArray();
+        if (tracks.length < 2) return interaction.reply("There are not enough songs in the queue to shuffle!");
 
-        queue.toggleShuffle(true);
-        interaction.reply(`Shuffled ${queue.tracks.toArray().length} songs in the queue!`);
+        if (typeof queue.enableShuffle === "function") {
+            queue.enableShuffle(false);
+        } else {
+            queue.toggleShuffle?.(false);
+        }
+        interaction.reply(`Shuffled ${tracks.length} songs in the queue!`);
     }
 };
 

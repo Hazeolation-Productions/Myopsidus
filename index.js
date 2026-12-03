@@ -1,7 +1,6 @@
 import { SpotifyExtractor, AppleMusicExtractor } from '@discord-player/extractor';
 import { YoutubeiExtractor } from 'discord-player-youtubei';
 import { Player } from 'discord-player';
-import { exec } from 'child_process';
 import config from './config.json' with { type: 'json' };
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,11 +10,8 @@ const { Client, GatewayIntentBits, Collection } = pkg;
 
 const __dirname = import.meta.dirname;
 
-// Clear ytdl-core cache
-exec('rm -r -f node_modules/.cache/ytdl-core', (error) => {
-    if (error) console.error(`Error clearing ytdl-core cache: ${error.message}`);
-    else console.log('ytdl-core cache cleared successfully.');
-});
+// Clear ytdl-core cache without using a platform-specific shell command
+fs.rmSync(path.join(__dirname, 'node_modules', '.cache', 'ytdl-core'), { recursive: true, force: true });
 
 // Initialize Client
 export const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessageTyping, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessageReactions, GatewayIntentBits.GuildVoiceStates]});
@@ -38,8 +34,10 @@ for (const file of eventFiles) {
 // Create command collection
 client.commands = new Collection();
 
-// Set FFMPEG path
-process.env.FFMPEG_PATH = "C:\\ffmpeg\\ffmpeg.exe";
+// Set FFMPEG path only when no platform-specific path was already configured
+if (!process.env.FFMPEG_PATH) {
+    process.env.FFMPEG_PATH = process.platform === 'win32' ? "C:\\ffmpeg\\ffmpeg.exe" : "ffmpeg";
+}
 
 // Create player and add extractors
 client.player = new Player(client, {
@@ -49,10 +47,17 @@ client.player = new Player(client, {
     }
 });
 
+client.player.events.on('error', (queue, error) => {
+    console.error(`[Music] Queue error in guild ${queue.guild.id}:`, error);
+});
+client.player.events.on('playerError', (queue, error, track) => {
+    console.error(`[Music] Failed to play "${track.title}" in guild ${queue.guild.id}:`, error);
+});
+
 // Add extractors
-client.player.extractors.register(YoutubeiExtractor);
-client.player.extractors.register(SpotifyExtractor);
-client.player.extractors.register(AppleMusicExtractor);
+await client.player.extractors.register(YoutubeiExtractor, { useYoutubeDL: true, logLevel: 'LOW' });
+await client.player.extractors.register(SpotifyExtractor);
+await client.player.extractors.register(AppleMusicExtractor);
 
 // Load commands from Command folder
 const commandsPath = path.join(__dirname, 'Commands');
