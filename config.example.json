@@ -1,0 +1,18 @@
+{
+  "token": "YOUR_DISCORD_BOT_TOKEN",
+  "clientId": "YOUR_APPLICATION_ID",
+  "guildId": "YOUR_SERVER_ID",
+  "MUSIC_DEBUG": false,
+  "channels": {
+    "lfgTrainingChannelId": "TRAINING_CHANNEL_ID",
+    "lfgTournamentChannelId": "TOURNAMENT_CHANNEL_ID",
+    "lineupChannelId": "LINEUP_CHANNEL_ID",
+    "memberChatChannelId": "MEMBER_CHAT_CHANNEL_ID"
+  },
+  "roles": {
+    "myopsidusMainRoleId": "MAIN_MEMBER_ROLE_ID"
+  },
+  "users": {
+    "haze": "ADMIN_USER_ID"
+  }
+}
