@@ -1,13 +1,4 @@
 ---
-name: Bug report
-about: Create a bug report to help us improve
-title: "[BUG] "
-labels: bug
-assignees: Hazeolation
-
----
-
----
 name: 🐛 Bug Report
 about: Report a problem with the bot
 title: "[Bug]"
@@ -28,11 +19,12 @@ Steps to reproduce the behavior:
 A clear and concise description of what you expected to happen.
 
 ## Screenshots / Logs
-If applicable, add screenshots or paste any logs here.
+If applicable, add screenshots or paste relevant logs. Redact tokens, session keys, IP addresses, and private IDs before sharing.
 
 ## Environment
-- **Node.js Version**: (e.g. 18.17.0)
+- **Node.js Version**: (22.12.0 or newer)
 - **Operating System**: (e.g. Windows/macOS/Linux)
+- **Bot version**:
 
 ## Additional context
 Add any other context about the problem here.

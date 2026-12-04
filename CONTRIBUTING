@@ -1,88 +1,25 @@
 # Contributing to Myopsidus
 
-Thank you for considering contributing to **Myopsidus**, the custom Discord bot for the Splatoon 3 team Myopsidus!  
-We welcome contributions of all kinds — from code and documentation to bug reports and feature suggestions.
+Thanks for helping improve Myopsidus. Contributions can include TypeScript code, documentation, bug reports, or feature suggestions.
 
-## 📋 How to Contribute
+## Development setup
 
-There are a few ways you can contribute:
+1. Use Node.js **22.12.0 or newer** and npm 10 or newer.
+2. Copy `config.example.json` to `config.json` and add a local bot configuration. Never commit `config.json`, tokens, or generated `data/votes.json`.
+3. Install packages with `npm install`.
+4. Run `npm run check`, `npm test`, and `npm run build` before opening a pull request.
 
-### 🛠 1. Code Contributions
+## Code and interaction patterns
 
-If you'd like to contribute code, please follow these steps:
+- All bot source is TypeScript using native Node.js ESM. Use `.js` extensions in relative import specifiers so compiled output runs correctly.
+- Add slash commands under `Commands/` and export a typed command. `Scripts/deploy-commands.ts` discovers and registers compiled command modules.
+- Route buttons and modal submissions through `Events/interactionCreate.ts`.
+- Prefer private interaction replies for confirmations and validation errors. Validate role access and user-supplied URLs/dates before performing server actions.
+- Keep persistent user responses in the vote store rather than process memory. Do not commit generated runtime data.
+- Update the README and issue templates when user-facing setup or interaction behavior changes.
 
-1. **Fork the repository**  
-   Click the **Fork** button in the top-right corner of the [GitHub repository](https://github.com/Hazeolation/Myopsidus).
+## Pull requests
 
-2. **Create a new branch**  
-    Give your branch a descriptive name:
-   `git checkout -b fix/typo-in-readme`
+Use a descriptive branch and commit message. Explain the behavior change, list the validation commands you ran, and link any related issue. Do not include secrets or generated `dist/` output.
 
-3. **Make your changes locally**  
-   Be sure to test your changes before committing!
-
-4. **Commit with a clear message**  
-   `git commit -m "Fix typo in README"`
-
-5. **Push to your fork and open a Pull Request**  
-   Describe what you changed and why. Link to any related Issues if applicable.
-
----
-
-### 🐛 2. Bug Reports
-
-Found a bug?  
- Please open an [issue](https://github.com/Hazeolation/Myopsidus/issues/new) and include:
-
--   A clear description of the bug
--   Steps to reproduce it
--   Expected vs. actual behavior
--   (Optional) Screenshots or logs if available
-
----
-
-### 💡 3. Feature Requests
-
-Got an idea to improve the bot?  
- Open a [feature request issue](https://github.com/Hazeolation/Myopsidus/issues/new?template=feature_request.md) and explain:
-
--   What you’d like the bot to do
--   Why it would be useful
--   Any suggestions for implementation
-
----
-
-### 📝 4. Documentation & Feedback
-
-You don’t need to write code to help! You can also:
-
--   Improve or clarify documentation
--   Suggest better wording
--   Report confusing instructions or typos
-
----
-
-## 🧪 Local Development Tips
-
--   Make sure you’re using **Node.js >= 18.17.0**
--   Run `npm install` before testing any new changes
--   Use `node ./Scripts/deploy-commands.js` to register command changes
--   Never commit your `config.json` file or your Discord token!
-
----
-
-## 📜 Code Style
-
--   Keep code clean and readable
--   Follow existing file structures and naming conventions
--   Use comments if you're doing something non-obvious
-
----
-
-## 📄 License
-
-By contributing to this repository, you agree that your contributions will be licensed under the [MIT License](LICENSE).
-
----
-
-Thank you for helping make Myopsidus better! 🙌
+By contributing, you agree that your contributions are licensed under the [MIT License](./LICENSE).

@@ -1,0 +1,47 @@
+diff --git a/node_modules/discord-voip/dist/index.js b/node_modules/discord-voip/dist/index.js
+index 20891e1..d036487 100644
+--- a/node_modules/discord-voip/dist/index.js
++++ b/node_modules/discord-voip/dist/index.js
+@@ -832,6 +832,7 @@ var _DAVESession = class _DAVESession extends import_node_events2.EventEmitter {
+       "debug",
+       `Preparing for transition (${data.transition_id}, v${data.protocol_version})`
+     );
++    this.session?.prepareTransition(data.transition_id, data.protocol_version);
+     this.pendingTransitions.set(data.transition_id, data.protocol_version);
+     if (data.transition_id === 0) {
+       this.executeTransition(data.transition_id);
+@@ -859,6 +860,7 @@ var _DAVESession = class _DAVESession extends import_node_events2.EventEmitter {
+       );
+       return false;
+     }
++    if (transitionId !== 0) this.session?.executeTransition(transitionId);
+     const oldVersion = this.protocolVersion;
+     this.protocolVersion = this.pendingTransitions.get(transitionId);
+     if (oldVersion !== this.protocolVersion && this.protocolVersion === 0) {
+@@ -932,7 +934,17 @@ var _DAVESession = class _DAVESession extends import_node_events2.EventEmitter {
+     if (!this.session) throw new Error("No session available");
+     const transitionId = payload.readUInt16BE(0);
+     try {
+-      this.session.processCommit(payload.subarray(2));
++      const shouldPrepareTransition = this.session.processCommit(
++        payload.subarray(2)
++      );
++      if (!shouldPrepareTransition) {
++        this.emit(
++          "debug",
++          `MLS commit ignored (transition id: ${transitionId})`
++        );
++        return { transitionId, success: false };
++      }
++      this.session.prepareTransition(transitionId, this.protocolVersion);
+       if (transitionId === 0) {
+         this.reinitializing = false;
+         this.lastTransitionId = transitionId;
+@@ -964,6 +976,7 @@ var _DAVESession = class _DAVESession extends import_node_events2.EventEmitter {
+     const transitionId = payload.readUInt16BE(0);
+     try {
+       this.session.processWelcome(payload.subarray(2));
++      this.session.prepareTransition(transitionId, this.protocolVersion);
+       if (transitionId === 0) {
+         this.reinitializing = false;
+         this.lastTransitionId = transitionId;

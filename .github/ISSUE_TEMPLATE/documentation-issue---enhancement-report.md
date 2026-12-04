@@ -1,13 +1,4 @@
 ---
-name: Documentation issue / enhancement report
-about: Raise an issue or enhancement in documentation to help us improve
-title: "[DOCS] "
-labels: documentation
-assignees: Hazeolation
-
----
-
----
 name: 📖 Documentation issue / enhancement report
 about: Raise an issue or enhancement in documentation to help us improve
 title: "[DOCS]"

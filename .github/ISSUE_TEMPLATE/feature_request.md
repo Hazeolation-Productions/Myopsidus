@@ -1,13 +1,4 @@
 ---
-name: Feature request
-about: Suggest an idea for this project
-title: "[FEAT] "
-labels: enhancement
-assignees: Hazeolation
-
----
-
----
 name: 💡 Feature Request
 about: Suggest an idea for a new feature or enhancement
 title: "[Feature]"
